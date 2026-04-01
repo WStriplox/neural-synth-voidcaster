@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEURAL_SYNTH // OS_V3.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css">
+  </head>
+  <body>
+    <!-- Background Effects -->
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="crt-flicker"></div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="os-container">
+      <!-- HEADER -->
+      <header class="top-bar panel">
+        <div class="brand">
+          <div class="glitch-wrapper">
+            <h1 class="glitch" data-text="NEURAL_SYNTH // OS_V3.0">NEURAL_SYNTH // OS_V3.0</h1>
+          </div>
+          <div class="sub-brand">EXPERIMENTAL SOUND LABORATORY</div>
+        </div>
+        
+        <div class="global-stats">
+          <div class="stat-box">
+            <span class="stat-label">CPU_LOAD</span>
+            <span class="stat-val" id="cpu-load">12%</span>
+            <div class="mini-bar"><div class="mini-bar-fill" id="cpu-bar" style="width: 12%"></div></div>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">MEM_ALLOC</span>
+            <span class="stat-val" id="mem-load">0x4F2A</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">NET_UPLINK</span>
+            <span class="stat-val blink-slow">SECURE</span>
+          </div>
+        </div>
+
+        <div class="core-controls">
+          <div class="status-indicator">
+            <div class="led" id="core-led"></div>
+            <span id="core-status" class="offline">CORE_OFFLINE</span>
+          </div>
+          <button id="btn-init" class="cyber-btn primary">ENGAGE_SYSTEM</button>
+          <button id="btn-halt" class="cyber-btn danger" disabled>EMERGENCY_HALT</button>
+          <button id="btn-prechorus" class="cyber-btn warning" disabled>PRE_CHORUS</button>
+          <button id="btn-chorus" class="cyber-btn warning" disabled>CHORUS</button>
+          <button id="btn-climax" class="cyber-btn danger" disabled>CLIMAX</button>
+        </div>
+      </header>
+
+      <!-- MAIN GRID -->
+      <div class="main-grid">
+        
+        <!-- LEFT COLUMN: Terminal & Logs -->
+        <aside class="col-left">
+          <div class="module panel cli-module">
+            <div class="module-header">
+              <span class="module-title">COMMAND_TERMINAL</span>
+              <span class="module-id">ID: 0x1A</span>
+            </div>
+            <div class="cli-output" id="cli-output">
+              <div>NEURAL_SYNTH OS v3.0 loaded.</div>
+              <div>Type 'help' for available commands.</div>
+            </div>
+            <div class="cli-input-wrapper">
+              <span class="prompt">></span>
+              <input type="text" id="cli-input" autocomplete="off" spellcheck="false" placeholder="Enter command...">
+            </div>
+          </div>
+
+          <div class="module panel vocal-module">
+            <div class="module-header">
+              <span class="module-title">VOCAL_MATRIX // 4-TRACK</span>
+              <span class="module-id">ID: 0x1C</span>
+            </div>
+            <div class="vocal-matrix" id="vocal-matrix">
+              <!-- Injected via TS -->
+            </div>
+          </div>
+
+          <div class="module panel logs-module">
+            <div class="module-header">
+              <span class="module-title">SYSTEM_LOGS</span>
+              <span class="module-id">ID: 0x1B</span>
+            </div>
+            <div class="log-container" id="sys-logs"></div>
+          </div>
+        </aside>
+
+        <!-- CENTER COLUMN: Visualizer & Synth Engine -->
+        <section class="col-center">
+          <div class="module panel visualizer-module">
+            <div class="module-header">
+              <span class="module-title">FREQUENCY_ANALYZER</span>
+              <span class="module-id">ID: 0x2A</span>
+            </div>
+            <div class="canvas-container">
+              <canvas id="visualizer"></canvas>
+              <div class="crosshair"></div>
+              <div class="vis-overlay-data">
+                <div id="vis-peak">PEAK: -- dB</div>
+                <div id="vis-rms">RMS: -- dB</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="module panel synth-engine-module">
+            <div class="module-header">
+              <span class="module-title">SYNTHESIS_ENGINE_PARAMETERS</span>
+              <span class="module-id">ID: 0x2B</span>
+            </div>
+            <div class="params-grid">
+              <!-- OSC -->
+              <div class="param-block">
+                <div class="param-title">OSCILLATOR</div>
+                <div class="param-row">
+                  <label>WAVE</label>
+                  <select id="ctrl-wave" class="cyber-select">
+                    <option value="sawtooth">SAWTOOTH</option>
+                    <option value="square">SQUARE</option>
+                    <option value="sine">SINE</option>
+                    <option value="triangle">TRIANGLE</option>
+                  </select>
+                </div>
+                <div class="param-row">
+                  <label>FREQ <span id="val-freq" class="val">110</span></label>
+                  <input type="range" id="ctrl-freq" min="30" max="880" value="110">
+                </div>
+                <div class="param-row">
+                  <label>DRIVE <span id="val-drive" class="val">0</span></label>
+                  <input type="range" id="ctrl-drive" min="0" max="100" value="0">
+                </div>
+              </div>
+
+              <!-- ENVELOPE -->
+              <div class="param-block">
+                <div class="param-title">ENVELOPE (ADSR)</div>
+                <div class="param-row">
+                  <label>ATTACK <span id="val-att" class="val">10</span></label>
+                  <input type="range" id="ctrl-att" min="1" max="100" value="10">
+                </div>
+                <div class="param-row">
+                  <label>DECAY <span id="val-dec" class="val">40</span></label>
+                  <input type="range" id="ctrl-dec" min="10" max="200" value="40">
+                </div>
+                <div class="param-row">
+                  <label>SUSTAIN <span id="val-sus" class="val">50</span></label>
+                  <input type="range" id="ctrl-sus" min="0" max="100" value="50">
+                </div>
+                <div class="param-row">
+                  <label>RELEASE <span id="val-rel" class="val">30</span></label>
+                  <input type="range" id="ctrl-rel" min="10" max="300" value="30">
+                </div>
+              </div>
+
+              <!-- FILTER -->
+              <div class="param-block">
+                <div class="param-title">FILTER_CORE</div>
+                <div class="param-row">
+                  <label>CUTOFF <span id="val-cut" class="val">1500</span></label>
+                  <input type="range" id="ctrl-cut" min="100" max="8000" value="1500">
+                </div>
+                <div class="param-row">
+                  <label>RESONANCE <span id="val-res" class="val">8</span></label>
+                  <input type="range" id="ctrl-res" min="0" max="30" value="8">
+                </div>
+                <div class="param-row">
+                  <label>MOD_DEPTH <span id="val-mod" class="val">50</span></label>
+                  <input type="range" id="ctrl-mod" min="0" max="100" value="50">
+                </div>
+              </div>
+
+              <!-- FX -->
+              <div class="param-block">
+                <div class="param-title">SPATIAL_FX</div>
+                <div class="param-row">
+                  <label>DLY_TIME <span id="val-dtime" class="val">3</span></label>
+                  <input type="range" id="ctrl-dtime" min="1" max="8" value="3">
+                </div>
+                <div class="param-row">
+                  <label>DLY_FDBK <span id="val-dfb" class="val">40</span></label>
+                  <input type="range" id="ctrl-dfb" min="0" max="90" value="40">
+                </div>
+                <div class="param-row">
+                  <label>DLY_MIX <span id="val-dmix" class="val">30</span></label>
+                  <input type="range" id="ctrl-dmix" min="0" max="100" value="30">
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Fake Complexity & Presets -->
+        <aside class="col-right">
+          <div class="module panel router-module">
+            <div class="module-header">
+              <span class="module-title">SIGNAL_ROUTER</span>
+              <span class="module-id">ID: 0x3A</span>
+            </div>
+            <div class="router-grid" id="router-grid">
+              <!-- Generated via TS -->
+            </div>
+          </div>
+
+          <div class="module panel matrix-module">
+            <div class="module-header">
+              <span class="module-title">SAMPLE_MATRIX</span>
+              <span class="module-id">ID: 0x3B</span>
+            </div>
+            <div class="hex-grid" id="hex-grid">
+              <!-- Generated via TS -->
+            </div>
+          </div>
+
+          <div class="module panel memory-module">
+            <div class="module-header">
+              <span class="module-title">LOOP_MEMORY</span>
+              <span class="module-id">ID: 0x3D</span>
+            </div>
+            <div class="memory-controls" style="display: flex; gap: 5px; margin-bottom: 10px;">
+              <button id="btn-store-loop" class="cyber-btn primary" style="flex: 1; font-size: 0.7rem;">STORE & CLEAR</button>
+              <button id="btn-clear-loops" class="cyber-btn danger" style="flex: 1; font-size: 0.7rem;">CLEAR ALL</button>
+            </div>
+            <div class="memory-slots" id="memory-slots" style="display: flex; gap: 5px; flex-wrap: wrap;">
+              <!-- Slots generated via TS -->
+            </div>
+          </div>
+
+          <div class="module panel presets-module">
+            <div class="module-header">
+              <span class="module-title">NEURAL_PRESETS</span>
+              <span class="module-id">ID: 0x3C</span>
+            </div>
+            <div class="preset-list" id="preset-list">
+              <button class="preset-btn active" data-preset="abyss_watcher">ABYSS_WATCHER</button>
+              <button class="preset-btn" data-preset="doom_bringer">DOOM_BRINGER</button>
+              <button class="preset-btn" data-preset="void_echoes">VOID_ECHOES</button>
+              <button class="preset-btn" data-preset="blood_moon">BLOOD_MOON</button>
+              <button class="preset-btn" data-preset="shadow_realm">SHADOW_REALM</button>
+              <button class="preset-btn" data-preset="final_boss">FINAL_BOSS</button>
+              <button class="preset-btn" data-preset="gothic_club">GOTHIC_CLUB</button>
+              <button class="preset-btn" data-preset="cyber_dystopia">CYBER_DYSTOPIA</button>
+              <button class="preset-btn" data-preset="lost_memories">LOST_MEMORIES</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- BOTTOM: Sequencer -->
+      <footer class="bottom-bar panel module">
+        <div class="module-header">
+          <span class="module-title">NEURAL_RHYTHM_MAP // 16_STEP_MATRIX</span>
+          <div class="seq-controls">
+            <label>STEP_SPD: <span id="val-speed" class="val">1x</span></label>
+            <select id="ctrl-speed" class="cyber-select" style="width: 60px;">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+            </select>
+            <label>MASTER_BPM: <span id="val-bpm" class="val">120</span></label>
+            <input type="range" id="ctrl-bpm" min="60" max="240" value="120" style="width: 100px;">
+            <label>MASTER_VOL: <span id="val-vol" class="val">80</span></label>
+            <input type="range" id="ctrl-vol" min="0" max="100" value="80" style="width: 100px;">
+            <span id="current-step-display" class="step-display">POS: 00</span>
+          </div>
+        </div>
+        <div class="seq-tracks" id="sequencer-tracks">
+          <!-- Tracks injected via TS -->
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Neural Synth Engine"
+  short_description: "Mantem audio, sequencer e presets"
+  default_prompt: "Use $neural-synth-engine para ajustar audio, sequencer ou presets deste projeto."
+
+policy:
+  allow_implicit_invocation: true

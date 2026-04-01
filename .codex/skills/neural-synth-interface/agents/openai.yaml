@@ -1,0 +1,7 @@
+interface:
+  display_name: "Neural Synth Interface"
+  short_description: "Mantem UI cyber, CSS e vocal matrix"
+  default_prompt: "Use $neural-synth-interface para ajustar UI, CSS ou vocal matrix deste projeto."
+
+policy:
+  allow_implicit_invocation: true
